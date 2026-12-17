@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Кошелёк: доходы и расходы</title>
+<meta name="claude:search" content="Учёт личных доходов и расходов. Можно записывать операции по категориям, смотреть итоги за месяц и выгружать таблицу CSV. Домашняя бухгалтерия, трекер расходов.">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<div class="row"><button id="prev" aria-label="Предыдущий месяц">‹</button><strong id="month"></strong><button id="next" aria-label="Следующий месяц">›</button></div>
+<div id="balance"></div>
+<div class="mute">Свободный остаток за месяц</div>
+<div class="row" style="justify-content:flex-start;gap:20px;margin-top:8px"><span>Доходы <b class="in" id="sumIn"></b></span><span>Расходы <b class="out" id="sumOut"></b></span></div>
+
+<div class="tiles">
+<section class="tile"><span>Квартплата</span><strong id="rentSum"></strong><input id="rentIn" inputmode="decimal" placeholder="Сумма, ₽" aria-label="Сумма квартплаты"><button id="rentBtn">Сохранить</button><span class="mute">Фиксированная, вычитается каждый месяц</span></section>
+<section class="tile"><span>Коммунальные услуги</span><strong id="kuSum"></strong><input id="kuIn" inputmode="decimal" placeholder="Сумма, ₽" aria-label="Сумма за коммунальные услуги"><button id="kuBtn">Внести КУ</button></section>
+<section class="tile wide" id="save"><span>Накопление: сколько отложить</span><strong id="saved"></strong><span class="mute" id="goal"></span><input id="saveIn" inputmode="decimal" placeholder="Сколько откладываю, ₽" aria-label="Сумма в накопления"><button id="saveBtn">Отложить</button></section>
+</div>
+<p class="mute" id="msg" role="status">Загружаю записи…</p>
+
+<form id="form">
+<div class="row wide" id="type"><button type="button" data-t="out" aria-pressed="true">Расход</button><button type="button" data-t="in" aria-pressed="false">Доход</button></div>
+<input class="wide" id="amount" inputmode="decimal" placeholder="Сумма, ₽" aria-label="Сумма" autocomplete="off">
+<select id="cat" aria-label="Категория"></select>
+<input id="date" type="date" aria-label="Дата" required>
+<input class="wide" id="note" placeholder="Комментарий (необязательно)" aria-label="Комментарий" maxlength="100">
+<button class="wide" id="add" disabled>Добавить</button>
+</form>
+
+<h2>Расходы без квартплаты</h2><ul id="cats"></ul>
+<h2>Операции</h2><ul id="list"></ul>
+<p><button id="csv">Скачать всё в CSV</button></p>
+</main>
+<script src="script.js"></script>
+</body>
+</html>

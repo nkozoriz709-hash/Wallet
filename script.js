@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id);
 let RENT=3800000;
 const RENT_KEY="rent",KU="Коммунальные услуги";
-const CATS={out:["Продукты","Транспорт","Кафе","Здоровье","Одежда","Развлечения","Учёба","Подписки","Другое"],in:["Зарплата","Подработка","Стипендия","Подарок","Другое"]};
+const CATS={out:["Продукты","Транспорт","Кафе","Здоровье","Одежда","Развлечения","Учёба","Подписки","Долг","Подарок","Другое"],in:["Зарплата","Подработка","Стипендия","Подарок","Другое"]};
 const fmt=k=>(k/100).toLocaleString("ru-RU",{maximumFractionDigits:2})+" ₽";
 const pad=n=>String(n).padStart(2,"0");
 const now=new Date();
@@ -30,14 +30,15 @@ function render(){
   const m=ops.filter(o=>o.date.startsWith(key())).sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);
   const sum=t=>m.filter(o=>o.type===t).reduce((s,o)=>s+o.sum,0);
   const i=sum("in"),e=sum("out"),s=sum("save"),rent=m.length?RENT:0,left=i-rent-e-s;
-  const goal=Math.max(0,Math.round((i-RENT)*0.3));
+  const rest=i-rent-e;                       // остаток до накоплений
+  const goal=rest>0?Math.round(rest*0.3):0;  // 30% от оставшейся суммы
   $("sumIn").textContent=fmt(i);$("sumOut").textContent=fmt(e+rent);
   $("balance").textContent=fmt(left);$("balance").className=left<0?"out":"";
   $("rentSum").textContent=fmt(RENT);
   $("kuSum").textContent=fmt(m.filter(o=>o.cat===KU).reduce((a,o)=>a+o.sum,0));
   $("saved").textContent=fmt(goal);
-  $("goal").textContent=!i?"Добавьте доход, и здесь появится расчёт.":i<=RENT?"Доход пока не больше квартплаты, откладывать не из чего.":fmt(i)+" − "+fmt(RENT)+" = "+fmt(i-RENT)+"\n30% от "+fmt(i-RENT)+" = "+fmt(goal)+"\nУже отложено: "+fmt(s)+(s<goal?", осталось "+fmt(goal-s):", цель выполнена");
-
+  $("goal").textContent=!i?"Добавьте доход, и здесь появится расчёт.":rest<=0?"После квартплаты и расходов откладывать не из чего.":fmt(i)+" − "+fmt(rent)+" − "+fmt(e)+" = "+fmt(rest)+"\n30% от "+fmt(rest)+" = "+fmt(goal)+"\nУже отложено: "+fmt(s)+(s<goal?", осталось "+fmt(goal-s):", цель выполнена");
+  
   const by={};
   m.filter(o=>o.type==="out").forEach(o=>by[o.cat]=(by[o.cat]||0)+o.sum);
   $("cats").replaceChildren(...Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([c,s])=>{
